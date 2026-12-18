@@ -4,9 +4,9 @@ import * as THREE from 'three';
 import { THEMES } from '../src/config/themes.js';
 import { Experience } from '../src/scene/Experience.js';
 import { TreeParticles } from '../src/scene/TreeParticles.js';
-import { CAR_KIND, SCARF, YU7 } from '../src/scene/Yu7Particles.js';
+import { CAR_KIND, SCARF, SU7 } from '../src/scene/Su7Particles.js';
 
-test('YU7 occupies the right side, with a 60 degree stance, and disperses into all four quadrants', () => {
+test('SU7 occupies the right side, with a 60 degree stance, and disperses into all four quadrants', () => {
   const tree = new TreeParticles(THEMES.classicEmerald);
   try {
     const count = tree.rebuild(.2);
@@ -16,25 +16,26 @@ test('YU7 occupies the right side, with a 60 degree stance, and disperses into a
     const bounds = new THREE.Box3();
     const car = new THREE.Vector3(), dust = new THREE.Vector3();
     const quadrants = [0, 0, 0, 0];
-    const unpark = new THREE.Matrix4().makeRotationY(Math.PI / 3);
+    const unpark = new THREE.Matrix4().makeRotationY(SU7.heading);
     let n = 0;
     for (let i = 0; i < position.count; ++i) {
       if (aKind.getX(i) < CAR_KIND.paint) continue;
       n++;
       car.fromBufferAttribute(position, i);
-      assert.ok(car.x < -3.72);
-      car.x -= YU7.x;
-      car.z -= YU7.z;
+      assert.ok(car.x < -5.8);
+      car.x -= SU7.x;
+      car.z -= SU7.z;
       bounds.expandByPoint(car.applyMatrix4(unpark));
       dust.fromBufferAttribute(aScatterPos, i);
       assert.ok(Number.isFinite(dust.lengthSq()));
       quadrants[(dust.x > 0 ? 1 : 0) + (dust.z > 0 ? 2 : 0)]++;
     }
     const size = bounds.getSize(new THREE.Vector3());
-    assert.ok(n > 15000);
-    assert.equal(YU7.height, 3.14 * .8);
-    assert.ok(Math.abs(size.y - YU7.height) < .04);
-    assert.ok(size.z > 7.8 && size.z < 8.05 && size.x < 4);
+    assert.ok(n > 30000);
+    assert.equal(SU7.heading, Math.PI / 3);
+    assert.ok(Math.abs(SU7.length - 4.997) < 1e-9 && Math.abs(SU7.modelHeight - 1.455) < 1e-9);
+    assert.ok(Math.abs(size.y - SU7.height) < .12);
+    assert.ok(size.z > 7.8 && size.z < 8.2 && size.x < 3.95);
     assert.ok(quadrants.every(q => q / n > .21));
     tree.update(.016, 5, 520, 1);
     tree.setTreeVisible(true);
@@ -50,87 +51,120 @@ test('YU7 occupies the right side, with a 60 degree stance, and disperses into a
   }
 });
 
-test('red wool hangs below the left mirror, brake calipers are neutral and the paint has tree sparkles', () => {
+test('bay-blue paint, a red wool scarf under the left mirror and red Brembo calipers mark the SU7', () => {
   const tree = new TreeParticles(THEMES.classicEmerald);
   try {
-    tree.rebuild(.12);
+    tree.rebuild(.25);
     const { position, aKind, aColorSpec } = tree.geometry.attributes;
     const pos = new THREE.Vector3();
-    const unpark = new THREE.Matrix4().makeRotationY(YU7.heading);
+    const unpark = new THREE.Matrix4().makeRotationY(SU7.heading);
+    const unit = SU7.modelHeight / SU7.height;
     const wool = new THREE.Box3(), brakes = new Set();
     const kinds = new Set();
+    let paint = 0, redWool = 0, cream = 0;
     for (let i = 0; i < position.count; ++i) {
       const kind = aKind.getX(i);
       if (kind < CAR_KIND.paint) continue;
       kinds.add(kind);
       pos.fromBufferAttribute(position, i);
-      pos.x -= YU7.x;
-      pos.z -= YU7.z;
+      pos.x -= SU7.x;
+      pos.z -= SU7.z;
       pos.y -= .04;
-      pos.applyMatrix4(unpark).multiplyScalar(1.6 / YU7.height);
-      const r = aColorSpec.getX(i), g = aColorSpec.getY(i);
+      pos.applyMatrix4(unpark).multiplyScalar(unit);
+      const r = aColorSpec.getX(i), g = aColorSpec.getY(i), b = aColorSpec.getZ(i);
+      if (kind === CAR_KIND.paint) {
+        paint++;
+        assert.ok(b > g && g > r, 'bay-blue paint must be cool-tinted');
+      }
       if (kind === CAR_KIND.scarf || kind === CAR_KIND.shortScarf) {
         wool.expandByPoint(pos);
-        assert.ok(r > 10 * g);
+        if (g > r * .4) cream++;
+        else { redWool++; assert.ok(r > 3 * g, 'wool base must be red'); }
       }
-      const radius = Math.hypot(Math.abs(pos.z) - 1.5, pos.y - .39);
-      if (radius < .28 && Math.abs(pos.x) > .97) {
-        assert.ok(r < g * 1.3, 'wheel area must not contain red particles');
-        if (Math.abs(Math.abs(pos.x) - .995) < .0001 && r < g) {
+      const radius = Math.hypot(Math.abs(pos.z) - 1.5, pos.y - .365);
+      if (radius < .28 && Math.abs(pos.x) > .95 && r > g * 4) {
+        if (radius > .10 && radius < .25 && Math.abs(Math.abs(pos.x) - .958) < .002) {
           brakes.add(Math.sign(pos.x) + ',' + Math.sign(pos.z));
         }
       }
     }
-    assert.equal(brakes.size, 4);
+    assert.ok(paint > 15000);
+    assert.equal(brakes.size, 4, 'one red caliper behind each wheel');
     assert.ok(kinds.has(CAR_KIND.scarf) && kinds.has(CAR_KIND.shortScarf));
     assert.ok(kinds.has(CAR_KIND.star) && kinds.has(CAR_KIND.pearl));
-    assert.ok(!wool.isEmpty() && wool.min.y < .64 && wool.max.y < 1.157 - .073);
-    const pin = new THREE.Vector3(...SCARF.pin).sub(new THREE.Vector3(YU7.x, .04, YU7.z))
-      .applyMatrix4(unpark).multiplyScalar(1.6 / YU7.height);
-    assert.ok(wool.max.x < -.94 && wool.min.z > pin.z - .25 && wool.max.z < pin.z + .32);
-    assert.ok(Math.abs(wool.max.y - pin.y) < .01 && wool.min.z < pin.z && wool.max.z > pin.z);
+    assert.ok(redWool > 150 && cream > 20, 'red knit with cream bands');
+    const pin = new THREE.Vector3(...SCARF.pin).sub(new THREE.Vector3(SU7.x, .04, SU7.z))
+      .applyMatrix4(unpark).multiplyScalar(unit);
+    assert.ok(!wool.isEmpty() && wool.min.y < .56 && Math.abs(wool.max.y - pin.y) < .01);
+    assert.ok(wool.max.x < -1.0, 'scarf hangs outside the left door');
+    assert.ok(wool.min.z < pin.z - .10 && wool.max.z < pin.z + .35);
+    assert.ok(wool.min.z < pin.z && wool.max.z > pin.z);
   } finally {
     tree.dispose();
   }
 });
 
-test('both headlights have crossbars, both plates are blank and the rear lights stay open at the top', () => {
+test('LED blades mark both headlights, blank plates hide the body behind them, and the twin-lobe halo stays below the badges', () => {
   const tree = new TreeParticles(THEMES.classicEmerald);
   try {
-    tree.rebuild(.12);
+    tree.rebuild(.25);
     const { position, aKind, aColorSpec } = tree.geometry.attributes;
     const point = new THREE.Vector3();
-    const origin = new THREE.Vector3(YU7.x, .04, YU7.z);
-    const unpark = new THREE.Matrix4().makeRotationY(YU7.heading);
-    const inner = new Set(), outer = new Set(), rear = new Set();
-    const upperArm = new Set(), lowerArm = new Set();
-    let bottom = false;
+    const origin = new THREE.Vector3(SU7.x, .04, SU7.z);
+    const unpark = new THREE.Matrix4().makeRotationY(SU7.heading);
+    const unit = SU7.modelHeight / SU7.height;
+    const ss = THREE.MathUtils.smoothstep;
+    const half = SU7.length / 2;
+    const ledSides = new Set(), tailSides = new Set();
+    let ledMinH = Infinity, ledMaxH = -Infinity, ledMinW = Infinity, ledMaxW = -Infinity;
+    let tailMinH = Infinity, tailMaxH = -Infinity, tailMid = false, tailWide = false, highTail = 0;
+    let frontBehind = 0, rearBehind = 0, xiaomi = 0, su7 = 0;
+    let xiaomiMinX = Infinity, xiaomiMaxX = -Infinity, su7MinX = Infinity, su7MaxX = -Infinity;
     for (let i = 0; i < position.count; ++i) {
-      if (aKind.getX(i) !== CAR_KIND.trim) continue;
-      point.fromBufferAttribute(position, i).sub(origin).applyMatrix4(unpark).multiplyScalar(1.6 / YU7.height);
-      const side = Math.sign(point.x), w = Math.abs(point.x);
-      const plateDepth = point.z < 0 ? 2.525 + YU7.noseExtension : 2.525;
-      if (Math.abs(Math.abs(point.z) - plateDepth) < .0001 && w < .295) {
-        assert.ok(Math.abs(point.y - (point.z < 0 ? .422 : .545)) > .09, 'plates must be blank');
-      }
+      const kind = aKind.getX(i);
+      if (kind < CAR_KIND.paint) continue;
+      point.fromBufferAttribute(position, i).sub(origin).applyMatrix4(unpark).multiplyScalar(unit);
+      const x = point.x, y = point.y, z = point.z, w = Math.abs(x);
       const r = aColorSpec.getX(i), g = aColorSpec.getY(i), b = aColorSpec.getZ(i);
-      if (point.z < -2 && b > 1.6 * r && b < 1.8 * r) {
-        if (w < .415 && point.y < .655 && point.z < -2.49) inner.add(side);
-        if (w > .8 && point.y > .71) outer.add(side);
-        if (w > .70 && w < .79 && point.y > .753) upperArm.add(side);
-        if (w > .66 && w < .74 && point.y < .65) lowerArm.add(side);
+      if (kind === CAR_KIND.trim && z < -2.28 && y > .5 && b > 1.3 * r && g > 1.05 * r) {
+        ledSides.add(Math.sign(x));
+        ledMinH = Math.min(ledMinH, y); ledMaxH = Math.max(ledMaxH, y);
+        ledMinW = Math.min(ledMinW, w); ledMaxW = Math.max(ledMaxW, w);
       }
-      if (point.z > 2 && r > 10 * g) {
-        if (w < .62) assert.ok(point.y < .85, 'tail lamp must stay open above the badge');
-        if (w < .035 && point.y > .79) bottom = true;
-        if (w > .7 && point.y > .97) rear.add(side);
+      if (kind === CAR_KIND.trim && z > 2.1 && r > 1 && r > 4 * g) {
+        tailSides.add(Math.sign(x));
+        tailMinH = Math.min(tailMinH, y); tailMaxH = Math.max(tailMaxH, y);
+        if (w < .08) tailMid = true;
+        if (w > .75) tailWide = true;
+        if (y > .94) highTail++;
+      }
+      if (z < -2.45 && w < .24 && y > .415 && y < .552) {
+        assert.ok(z > -2.512, 'front plate must be blank');
+        frontBehind++;
+      }
+      if (z > 2.36 && w < .245 && y > .515 && y < .645) {
+        const plate = half - .085 * ss(y, .60, 1.02) - .045 * ss(.60 - y, 0, .30) - .016;
+        assert.ok(z > plate, 'rear plate must be blank');
+        rearBehind++;
+      }
+      // 5x7 点阵字标：XIAOMI 居中，SU7 位于尾门右下（局部 x 为负）。
+      if (kind === CAR_KIND.trim && z > 2.30 && y > .955 && y < 1.01 && w < .42) {
+        xiaomi++;
+        xiaomiMinX = Math.min(xiaomiMinX, x); xiaomiMaxX = Math.max(xiaomiMaxX, x);
+      }
+      if (kind === CAR_KIND.trim && z > 2.25 && y > .66 && y < .74 && w < .5) {
+        su7++;
+        su7MinX = Math.min(su7MinX, x); su7MaxX = Math.max(su7MaxX, x);
       }
     }
-    assert.equal(inner.size, 2);
-    assert.equal(outer.size, 2);
-    assert.equal(upperArm.size, 2);
-    assert.equal(lowerArm.size, 2);
-    assert.ok(bottom && rear.size === 2);
+    assert.equal(ledSides.size, 2);
+    assert.ok(ledMinH > .54 && ledMaxH < .67 && ledMinW > .2 && ledMaxW < .8);
+    assert.equal(tailSides.size, 2);
+    assert.ok(tailMinH > .77 && tailMaxH < .93 && tailMid && tailWide);
+    assert.equal(highTail, 0, 'badge zone stays clear above the halo');
+    assert.ok(frontBehind > 100 && rearBehind > 50);
+    assert.ok(xiaomi > 40 && xiaomiMinX < -.1 && xiaomiMaxX > .1);
+    assert.ok(su7 > 10 && su7MaxX < -.3, 'SU7 lettering sits toward the lower right');
   } finally {
     tree.dispose();
   }

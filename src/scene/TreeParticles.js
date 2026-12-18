@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CAR_KIND, createYu7Mask, sampleYu7, SCARF, ScarfMotion, YU7 } from './Yu7Particles.js';
+import { CAR_KIND, createSu7Mask, sampleSu7, SCARF, ScarfMotion, SU7 } from './Su7Particles.js';
 
 const TAU = Math.PI * 2;
 const HEIGHT = 9.5;
@@ -184,10 +184,10 @@ void main() {
     // 在车门外侧绕镜柄摆动。短片更早折返，流苏随下摆滞后，结本身属于固定饰件。
     bool shortPanel = kind == ${CAR_KIND.shortScarf};
     vec3 pin = vec3(${SCARF.pin.join(', ')});
-    vec2 along = vec2(${-Math.sin(YU7.heading)}, ${Math.cos(YU7.heading)});
+    vec2 along = vec2(${-Math.sin(SU7.heading)}, ${Math.cos(SU7.heading)});
     vec2 outward = vec2(-along.y, along.x);
     vec2 rest = vec2(pin.y - position.y, dot(position.xz - pin.xz, along));
-    float drop = clamp(rest.x / (shortPanel ? ${SCARF.short * YU7.height / 1.6} : ${SCARF.long * YU7.height / 1.6}), 0., 1.);
+    float drop = clamp(rest.x / (shortPanel ? ${SCARF.short * SU7.height / 1.6} : ${SCARF.long * SU7.height / 1.6}), 0., 1.);
     float lag = smoothstep(.12, 1., drop) * (shortPanel ? .48 : .87);
     float swing = mix(u_scarfMotion.x, u_scarfMotion.y, lag) * (shortPanel ? .76 : 1.);
     float wave = u_time * 6.3 - drop * 4.1 + (shortPanel ? 1.9 : 0.);
@@ -225,7 +225,7 @@ void main() {
       introFade = smoothstep(0.0, 0.22, u_intro);
     } else if (car) {
       float appear = smoothstep(.19, .48, u_intro - position.y * .066 - .035 * fract(aPhase * 14.1));
-      vec2 center = vec2(${YU7.x}, ${YU7.z});
+      vec2 center = vec2(${SU7.x}, ${SU7.z});
       pTree.xz = center + rot2((pTree.xz - center) * mix(1.43, 1., appear), (1. - appear) * 1.9);
       pTree.y *= mix(.4, 1., appear);
       introFade = appear;
@@ -339,8 +339,8 @@ void main() {
   // 4b. 丝带粒子同步流光脉冲
   if ((kind == 1 || kind == 2 || paint) && u_intro > 0.85 && morph < 0.85) {
     float hNorm = clamp((pTree.y - 0.55) / 9.2, 0.0, 1.0);
-    if (paint) hNorm = .5 + dot(pTree.xz - vec2(${YU7.x}, ${YU7.z}),
-      vec2(${-Math.sin(YU7.heading)}, ${Math.cos(YU7.heading)})) / ${YU7.length * YU7.height / 1.6};
+    if (paint) hNorm = .5 + dot(pTree.xz - vec2(${SU7.x}, ${SU7.z}),
+      vec2(${-Math.sin(SU7.heading)}, ${Math.cos(SU7.heading)})) / ${SU7.length * SU7.height / 1.6};
     float c1 = fract(u_time * 0.155);
     float c2 = fract(u_time * 0.155 + 0.5);
     float d1 = hNorm - c1;
@@ -376,7 +376,7 @@ void main() {
 
   vec3 col;
   if (car) {
-    // 车身使用独立的钛金属色，散开后渐变到当前主题的星云色。
+    // 车身使用独立的海湾蓝金属漆，散开后渐变到当前主题的星云色。
     float dissolve = smoothstep(0., .42, morph);
     vec3 finish = aColorSpec * 1.96;
     if (paint) {
@@ -788,7 +788,7 @@ export class TreeParticles {
 
     this.points = new THREE.Points(this.geometry, this.material);
     this.points.frustumCulled = false;
-    this.carMask = createYu7Mask(this.uniforms);
+    this.carMask = createSu7Mask(this.uniforms);
     this.group.add(this.carMask);
 
     // 独立五角星网格
@@ -1143,7 +1143,7 @@ export class TreeParticles {
     // 与原树共用缓冲区、着色器、时间和散开进度，保留原场景的随机序列。
     const carRng = new RNG(71225);
     this.carMask.geometry.dispose();
-    this.carMask.geometry = sampleYu7(qualityScale, carRng, ([x, y, z], r, g, b, size, kind) => {
+    this.carMask.geometry = sampleSu7(qualityScale, carRng, ([x, y, z], r, g, b, size, kind) => {
       add(x, y, z, r, g, b, size, kind, carRng.between(.15, 1.3), carRng);
     });
     this.particleCount = positions.length / 3 + 1;

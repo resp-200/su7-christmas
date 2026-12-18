@@ -1,35 +1,33 @@
 # Galaxy Christmas Tree · 星河粒子圣诞树
 
-## 钛金属色 YU7 Max 粒子版 · 红围巾
+## 小米 SU7 粒子版 · 海湾蓝与红围巾
 
-[在线体验](https://vincentren2019.github.io/yu7-christmas/) · [下载源码 ZIP](https://github.com/vincentren2019/yu7-christmas/archive/refs/heads/main.zip)
+[在线体验](https://resp-200.github.io/su7-christmas/) · [下载源码 ZIP](https://github.com/resp-200/su7-christmas/archive/refs/heads/main.zip)
 
-本项目公开源码，保留原作者的使用条件。二创、转载或展示时请注明原仓库及原作者抖音号，详见下方版权声明。
+本版是 [vincentren2019/yu7-christmas](https://github.com/vincentren2019/yu7-christmas) 的小米 SU7 二创，沿用它和上游 [zwxll/galaxy-christmas-tree](https://github.com/zwxll/galaxy-christmas-tree)（原作者抖音号 `Vvxxx1223`，原始版本 `3f8a600`）的粒子内核，并保留原项目全部使用条件与署名。二创、转载或展示时请注明原仓库及原作者抖音号，详见下方版权声明。
 
-本版基于 [zwxll/galaxy-christmas-tree](https://github.com/zwxll/galaxy-christmas-tree)（原作者抖音号 `Vvxxx1223`，原始版本 `3f8a600`）。车身为程序生成的三维粒子造型，外形按 [YU7 公开尺寸](https://www.ithome.com/0/863/405.htm) 近似建模。
+![海湾蓝小米 SU7 与星河圣诞树](./docs/images/su7-preview.png)
 
-![钛金属色 YU7 Max 与星河圣诞树](./docs/images/yu7-preview.png)
+车身为程序生成的三维粒子造型。本版以新一代 SU7 官方图册为造型参考，按长 4997 mm、宽 1963 mm、高 1455 mm、轴距 3000 mm 的比例重新建模：低趴的溜背车顶、向前收拢的车鼻、细长的水滴形大灯、前翼子板上的侧向摄像头、梅花轮毂和微微上翘的鸭尾。四个轮毂内藏着红色 Brembo 卡钳，前脸和尾部各有一块留白的车牌。资料、图像出处与建模取舍见 [docs/research-su7.md](./docs/research-su7.md)。
 
-这一版结合[小米的设计说明](https://www.mi.com/uk/discover/article/?id=4838)和 [YU7 Max 实车图册的前脸与侧面照片](https://alwanworld.com/wp-content/uploads/2025/11/2025-XIAOMI-YU7-MAX-White-Purple.pdf#page=4)调整了水滴灯、前风道、车窗和轮辐。前灯内侧压低，灯罩沿翼子板向前探出。尾灯下沿贯通，两端向上回勾，车标上方留空。四个卡钳使用钛灰色。
+车漆选用小米标志性的海湾蓝，在经典绿金主题里以冷蓝金属粒子呈现，再混入少量珠光与星芒；切换到其它主题时，车身上的星云余晖也会跟着变化。头灯由一条白蓝色 LED 灯带和两颗投射灯珠组成；尾部以双瓣光环尾灯收束，中间留给 XIAOMI 字母标，右下角是 SU7 铭牌。尾灯高度经过压低，不会抢过车标。
 
-第四版参考了 [YU7 前灯特写](https://www.carsales.com.au/editorial/details/2026-xiaomi-yu7-suv-arrives-with-go-to-match-the-show-149495/)和 [YU7 Max 实车照片](https://en.guazi.com/products/xiaomi-auto-yu7-2025-00l-blue-9500km-at-5-seats-ndx427plrx.html)。十字灯由一条长横带和两段向外倾斜的短灯组成。两块车牌留白。相对第三版，风挡与 A 柱后移、车鼻向前延伸，前舱延长约 20%，车身中心与树干的水平距离增加约 7%。这些比例用于画面造型。
-
-红围巾系在左侧后视镜支架上。慢转时轻摆，快速拖动时摆幅增大。试着左右换向后停住，两片围巾会先后回摆，流苏最后落下。摆动由 `ScarfMotion` 根据每帧实际转角计算。
+米白色条纹红围巾系在左侧后视镜支架上。慢转时轻摆，快速拖动时摆幅增大。试着左右换向后停住，两片围巾会先后回摆，流苏最后落下。摆动由 `ScarfMotion` 根据每帧实际转角计算。
 
 ## 二次开发
 
 推荐使用 Node.js 22。下载源码并解压，或执行以下命令。
 
 ```bash
-git clone https://github.com/vincentren2019/yu7-christmas.git
-cd yu7-christmas
+git clone https://github.com/resp-200/su7-christmas.git
+cd su7-christmas
 npm ci
 npm run dev
 ```
 
 打开终端显示的本地地址。按 `R` 回到初始角度，空格暂停或继续自动旋转，拖动查看车身和树的不同角度，按 `X` 一起散开或聚合。
 
-- [车身造型和位置](./src/scene/Yu7Particles.js) 的 `YU7` 常量控制停车位置、车高和方向。整车等比缩小至第一版的 80%，车身纵轴与初始视线在地面的投影成 60°，车头朝左前方。
+- [车身造型和位置](./src/scene/Su7Particles.js) 的 `SU7` 常量控制停车位置、车高和方向，`paintTone`、`chrome`、`led` 等参数控制车漆和灯组配色。车高缩放到 2.3 个世界单位（约为真车的 1.58 倍），车身纵轴与初始视线在地面的投影成 60°，车头朝左前方。
 - [粒子动画](./src/scene/TreeParticles.js) 根据 `CAR_KIND` 区分车漆、饰件、围巾、珠光和星芒。车和树共用点光着色、流光节拍、开场、波纹、星云和倒计时动画。
 - 照片默认仅保存在访客浏览器。可按 [Supabase 部署说明](./supabase/README.md) 接入自己的分享服务。
 - 运行 `npm test` 检查改动，`npm run build` 生成静态文件，`npm run preview` 预览构建结果。

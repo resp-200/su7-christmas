@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { THEMES, QUALITY_PRESETS } from '../config/themes.js';
 import { TreeParticles } from './TreeParticles.js';
-import { YU7 } from './Yu7Particles.js';
+import { SU7 } from './Su7Particles.js';
 import { RibbonMesh } from './RibbonMesh.js';
 import { SparkBurst } from './SparkBurst.js';
 import { ShootingStar } from './ShootingStar.js';
@@ -801,8 +801,8 @@ export class Experience {
     const assembled = (1 - THREE.MathUtils.smoothstep(this.scatterFactor, 0, 1)) * (1 - digit);
     const narrow = frameTree ? 1 - THREE.MathUtils.smoothstep(this.camera.aspect, .9, 1.56) : 1;
     const offset = assembled * (.415 + .135 * narrow);
-    const targetX = YU7.x * offset;
-    const targetZ = YU7.z * offset;
+    const targetX = SU7.x * offset;
+    const targetZ = SU7.z * offset;
     const targetY = this._isPortraitPhone() ? 5.15 + 2.45 * assembled : 4.25 + .47 * assembled;
     const wide = frameTree && !this.mobile && window.innerWidth > 820
       ? clamp((this.camera.aspect - 1.1) / 0.45, 0, 1)
