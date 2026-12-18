@@ -1,6 +1,6 @@
 # 星河粒子圣诞树 · YU7 Max 非商业二创
 
-原作 [zwxll/galaxy-christmas-tree](https://github.com/zwxll/galaxy-christmas-tree) · 原作者抖音号 **Vvxxx1223**。基于原作 3f8a600 制作，增加粒子车、动态围巾并调整构图。本仓库为静态展示版本，照片只在访客本地使用，未启用云分享。
+原作 [zwxll/galaxy-christmas-tree](https://github.com/zwxll/galaxy-christmas-tree) · 原作者抖音号 **Vvxxx1223**。基于原作 3f8a600 制作，增加长前舱、十字前灯、空白车牌和动态围巾，并调整车与树的间距。本仓库为静态展示版本，照片只在访客本地使用，未启用云分享。
 
 以下保留原作者的说明。
 
