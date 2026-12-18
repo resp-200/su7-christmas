@@ -53,16 +53,16 @@ function longitudinal(s, w, h = .52) {
   const rounding = (s < 0 ? .42 : -.24) * Math.abs(w) ** 3;
   const lip = s < 0 ? .44 * (h - .52) ** 2 : -.28 * (h - .84) ** 2;
   const brow = s < 0 ? .052 * Math.exp(-(((Math.abs(w) - .47) / .24) ** 2)
-    - ((h - .61) / .11) ** 2) : 0;
+    - ((h - .68) / .13) ** 2) : 0;
   return s + (rounding + lip - brow) * end * end;
 }
 
-const lampStart = .30;
-const lampSpan = .60;
-const frontSeam = t => .595 + .066 * ss(Math.abs(t), .30, 1.08);
-const lensShape = u => (1 - ss(u, .875, 1)) ** .40 * ss(u, 0, .16) ** .48;
-const lampBrow = u => .040 * (.32 + .68 * ss(u, .04, .72)) * lensShape(u);
-const lampBowl = u => .068 * (.28 + .72 * ss(u, .04, .72)) * lensShape(u);
+const lampStart = .35;
+const lampSpan = .50;
+const frontSeam = t => .625 + .12 * ss(Math.abs(t), .32, 1.05);
+const lensShape = u => (1 - ss(u, .78, 1)) ** .55 * ss(u, 0, .22) ** .55;
+const lampBrow = u => .082 * (.34 + .66 * ss(u, .05, .65)) * lensShape(u);
+const lampBowl = u => .105 * (.32 + .68 * ss(u, .05, .65)) * lensShape(u);
 
 function deck(s, t) {
   const w = section(s, 1) * t, v = Math.abs(t);
@@ -94,12 +94,13 @@ function rump(t, h) {
   return [s, h, w];
 }
 
-const metal = [1.0, .90, .77], chrome = [1, .97, .92], glass = [.31, .52, .74];
+const metal = [1.09, 1.08, 1.05], chrome = [1.05, 1.02, .98], glass = [.31, .52, .74];
 const led = [.75, .96, 1.25], tail = [1.7, .058, .022], brake = [1.9, .068, .034];
 const wool = [1.8, .018, .032];
 const woolCream = [1.55, 1.04, .72];
-// 海湾蓝车漆：冷色底与暖金饰条、红围巾形成对比，散开后自然融入主题星云。
-const paintTone = [.52, .88, 1.18];
+// 钛银灰车漆：中性冷银底漆配亮银饰条，和红围巾、红色卡钳形成克制的对比。
+const paintTone = [.91, .935, .98];
+const plateTone = [1.16, 1.19, 1.24];
 export const CAR_KIND = { paint: 15, trim: 16, scarf: 17, pearl: 18, star: 19, shortScarf: 20 };
 
 const mirrorBase = -.555;
@@ -143,6 +144,34 @@ const GLYPHS = {
   S: [0b01110, 0b10001, 0b10000, 0b01110, 0b00001, 0b10001, 0b01110],
   U: [0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b10001, 0b01110],
   7: [0b11111, 0b00001, 0b00010, 0b00100, 0b01000, 0b01000, 0b01000],
+  // 前牌小写 "xiaomi" 的 5x7 点阵。
+  x: [0b00000, 0b00000, 0b10001, 0b01010, 0b00100, 0b01010, 0b10001],
+  i: [0b00100, 0b00000, 0b00100, 0b00100, 0b00100, 0b00100, 0b00100],
+  a: [0b00000, 0b00000, 0b01110, 0b00001, 0b01111, 0b10001, 0b01111],
+  o: [0b00000, 0b00000, 0b01110, 0b10001, 0b10001, 0b10001, 0b01110],
+  m: [0b00000, 0b00000, 0b11010, 0b10101, 0b10101, 0b10101, 0b10101],
+  ' ': [0, 0, 0, 0, 0, 0, 0],
+};
+
+// 3x5 车牌点阵：比尾部 5x7 字标更粗，让粒子在车牌大小的面积上也能"漏"出可读的深色字。
+const PLATE_GLYPHS = {
+  x: [0b101, 0b101, 0b010, 0b101, 0b101],
+  i: [0b010, 0b000, 0b010, 0b010, 0b010],
+  a: [0b010, 0b101, 0b111, 0b101, 0b101],
+  o: [0b000, 0b111, 0b101, 0b101, 0b111],
+  m: [0b000, 0b101, 0b111, 0b101, 0b101],
+  S: [0b111, 0b100, 0b111, 0b001, 0b111],
+  U: [0b101, 0b101, 0b101, 0b101, 0b111],
+  7: [0b111, 0b001, 0b010, 0b010, 0b010],
+  ' ': [0, 0, 0, 0, 0],
+};
+
+// 车牌尺寸按展车绘制比例略作放大：前牌 "xiaomi SU7"、后牌 "SU7"，亮银底上留出深色字洞。
+export const PLATES = {
+  front: { halfW: .270, h0: .488, h1: .638, s: -2.524, text: 'xiaomi SU7',
+    cellX: .0142, cellH: .0160, hTop: .612, bgX: .0138, bgH: .0150, dir: 1, pointSize: .0108 },
+  rear: { halfW: .292, h0: .376, h1: .547, text: 'SU7',
+    cellX: .0345, cellH: .0220, hTop: .505, bgX: .0146, bgH: .0143, dir: -1, pointSize: .0122 },
 };
 
 // 用同一组参数曲面生成发光采样点和仅写深度的薄壳，避免透过车身看见远侧车轮。
@@ -202,7 +231,7 @@ export function sampleSu7(quality, rng, emit) {
     return [metal, .47 + .50 * ridge + .16 * crease + .13 * Math.cos(v * 15)];
   });
 
-  // 风挡、全景天幕和溜背后窗：前挡根部略向后移，后窗自然落到鸭尾上。
+  // 银色车顶、前风挡和溜背后窗：App 展车并不是全景黑顶，保留一整片银色顶盖与 C 柱。
   const cabinShift = u => SU7.cabinSetback * (1 - ss(u, 0, .70));
   const roof = (u, t) => {
     const s = mix(-.94, 2.30, u) + cabinShift(u), v = Math.abs(t);
@@ -213,13 +242,23 @@ export function sampleSu7(quality, rng, emit) {
     const w = (.645 + .112 * front + .112 * rear) * t;
     return [s + .18 * v ** 2 * (front - .55 * rear), h, w];
   };
-  patch((u, v) => roof(u, 2 * v - 1), 56, 20, 7100, (u, v) => {
-    if (v < .048 || v > .952) return [metal, 1.30];
-    const reflection = Math.exp(-(((v + .74 * u - .78) * 7) ** 2));
-    return [glass, .085 + .29 * reflection + .13 * Math.abs(2 * v - 1) ** 5];
+  patch((u, v) => roof(u, 2 * v - 1), 68, 26, 8400, (u, v) => {
+    const edge = Math.abs(2 * v - 1);
+    // 两侧银色顶边梁与 A/C 柱把玻璃包在中间。
+    if (edge > .82) return [metal, 1.02 + .28 * Math.exp(-(((edge - .93) * 9) ** 2))];
+    if (u < .25) {
+      const reflection = Math.exp(-(((v + .72 * u - .76) * 7) ** 2));
+      return [glass, .09 + .30 * reflection + .10 * edge ** 5];
+    }
+    if (u > .50) {
+      const reflection = Math.exp(-(((v - .52 + .42 * (u - .62)) * 6) ** 2));
+      return [glass, .095 + .30 * reflection + .12 * edge ** 5];
+    }
+    // 中段银色金属顶盖，中间微亮、向两侧略收暗。
+    return [metal, .58 + .22 * (1 - edge ** 2) + .16 * Math.exp(-(((u - .37) * 9) ** 2))];
   });
   for (const u of [0, .25, .50, .75, 1]) {
-    trace(t => roof(u, 2 * t - 1), 94, chrome, u === 0 ? .86 : .34, .060);
+    trace(t => roof(u, 2 * t - 1), 96, u < .51 ? chrome : metal, u === 0 ? .86 : .48, .060);
   }
 
   // 车顶激光雷达与后窗上沿的小摄像头。
@@ -246,7 +285,7 @@ export function sampleSu7(quality, rng, emit) {
       if (Math.abs(u - .368 + .022 * t) < .019) return [chrome, .025];
       return [glass, .105 + .17 * Math.sin(u * 17 + t * 2) ** 10];
     });
-    trace(t => roof(t, side), 242, chrome, 1.46, .078);
+    trace(t => roof(t, side), 242, metal, 1.12, .076);
     trace(t => windowAt(quarterWindow(1) * t, 1), 184, chrome, .90);
     trace(t => windowAt(quarterWindow(t), t), 40, chrome, 1.0);
     trace(t => windowAt(.372 - .022 * t, t), 29, chrome, .37);
@@ -264,10 +303,10 @@ export function sampleSu7(quality, rng, emit) {
       if (s > -1.035 && s < -.80 && Math.abs(h - (.886 - .085 * (s + 1.035))) < .026) return [glass, .032];
       // 后轮后的三角形导流口。
       if (h > .25 && h < .56 && s > 2.035 && s < 2.205 - .22 * (h - .25)) return [glass, .055];
-      const highlight = .95 * Math.exp(-(((v - .89) * 10) ** 2));
-      const crease = .14 * Math.exp(-(((h - .675) * 17) ** 2));
-      const lower = h < .44 ? .22 * (1 - h / .44) : 0;
-      return [metal, .31 + .76 * highlight + crease + lower + .105 * Math.cos(v * 10 + u * 4)];
+      const highlight = .94 * Math.exp(-(((v - .89) * 10) ** 2));
+      const crease = .22 * Math.exp(-(((h - .675) * 17) ** 2));
+      const lower = h < .44 ? .26 * (1 - h / .44) : 0;
+      return [metal, .50 + .72 * highlight + crease + lower + .115 * Math.cos(v * 10 + u * 4)];
     });
     trace(t => deck(mix(-2.24, 2.30, t), side * .90), 240, metal, .96);
     trace(t => deck(mix(-2.34, -.86, t), side * (.44 + .25 * t)), 100, chrome, .68);
@@ -277,9 +316,12 @@ export function sampleSu7(quality, rng, emit) {
       trace(t => flank(s - .06 * t, mix(.925 - .02 * Math.abs(s), s > 1 ? .86 : .25, t), side, .006),
         32, metal, .21);
     }
-    for (const s of [-.10, .92]) {
-      trace(t => flank(s + .16 * t, .90 + s * .025, side, .015), 16, chrome, 1.17);
-      trace(t => flank(s + .145 * t, .878 + s * .024, side, .009), 12, metal, .22);
+    for (const s of [-.12, .87]) {
+      // 隐藏式门把手：一圈亮银椭圆轮廓，里面嵌一条暗缝；在整片银色门板上也认得出。
+      trace(t => flank(s + .070 * Math.cos(t * TAU), .900 + s * .024 + .016 * Math.sin(t * TAU), side, .022),
+        28, chrome, 1.36, .052);
+      trace(t => flank(s + .052 * Math.cos(t * TAU), .898 + s * .024 + .006 * Math.sin(t * TAU), side, .018),
+        20, metal, .28, .045);
     }
     // 风道外银边与下唇上方的暗折线。
     trace(t => flank(mix(-1.035, -.80, t), .891 - .085 * t, side, .011), 28, chrome, 1.02, .054);
@@ -330,29 +372,28 @@ export function sampleSu7(quality, rng, emit) {
       const arc = (a, r) => flank(x + r * Math.cos(a), .365 + r * Math.sin(a), side, .014);
       trace(t => arc(mix(-.40, Math.PI + .40, t), .466), 130, metal, 1.17, .075);
       trace(t => arc(mix(-.395, Math.PI + .395, t), .436), 116, chrome, .40);
-      // 20 英寸五组双辐花瓣轮毂：深色胎面、黑亮轮心、银色抛光辐条和红色卡钳。
+      // 20 英寸梅花轮毂：五片厚实的黑色花瓣各描一圈亮银边，黑亮轮心外一圈小银环，红色卡钳藏在瓣后。
       patch((u, v) => wheel(u * TAU, .365 - .010 * (2 * v - 1) ** 4, mix(.70, .958, v)),
         46, 6, 930, () => [chrome, .10]);
       patch((u, v) => wheel(u * TAU, v * .352, .958 - .018 * v ** 8),
-        52, 4, 1120, (u, v) => [chrome, v > .77 ? .12 : .058]);
-      for (const [r, g] of [[.352, .84], [.334, .56], [.068, 1.42], [.047, .82]]) {
+        52, 4, 1120, (u, v) => [chrome, v > .79 ? .085 : .036]);
+      for (const [r, g] of [[.352, .96], [.330, .50], [.071, 1.46], [.046, .86]]) {
         trace(t => wheel(t * TAU, r, .963), Math.ceil(680 * r), chrome, g, .069);
       }
       const cal = x < 0 ? .20 : Math.PI - .20;
       patch((u, v) => wheel(cal + (u - .5) * .62, mix(.112, .242, v), .958),
-        9, 3, 120, () => [brake, .92]);
-      trace(t => wheel(t * TAU, .238, .959), 130, metal, .34, .055);
-      trace(t => wheel(t * TAU, .156, .959), 94, metal, .27, .050);
+        9, 3, 120, () => [brake, 1.02]);
       for (let i = 0; i < 5; i++) {
-        const base = i * TAU / 5 + Math.PI / 2;
-        const spoke = (t, sign) => wheel(base + sign * (.158 - .086 * Math.sin(Math.PI * t)
-          + .17 * ss(t, .62, .97)), mix(.052, .302, t), .966);
+        const base = i * TAU / 5 - Math.PI / 2;
+        const petal = (t, sign) => {
+          const half = (.045 + .475 * ss(t, .02, .25)) * Math.sqrt(Math.max(0, 1 - Math.max(0, (t - .72) / .28) ** 2));
+          return wheel(base + sign * half, mix(.062, .302, t), .968);
+        };
         for (const sign of [-1, 1]) {
-          trace(t => spoke(t, sign), 26, chrome, 1.46, .069);
-          trace(t => spoke(t, sign * .52), 18, chrome, .67, .060);
+          trace(t => petal(t, sign), 30, chrome, 1.32, .068);
         }
-        trace(t => wheel(base + (t - .5) * .65, .300 + .010 * Math.sin(t * Math.PI), .966),
-          20, chrome, 1.05, .063);
+        trace(t => wheel(base + (2 * t - 1) * .10, .300 + .006 * Math.sin(t * Math.PI), .968),
+          10, chrome, 1.24, .066);
       }
     }
   }
@@ -374,94 +415,153 @@ export function sampleSu7(quality, rng, emit) {
     const t = 2 * u - 1;
     return fascia(-half, t, mix(.165, deck(-half, t)[1], v));
   };
-  patch(faceFront, 58, 21, 3000, (u, v, [, h, w]) => {
+  patch(faceFront, 64, 26, 3600, (u, v, [, h, w]) => {
     const a = Math.abs(w), t = Math.abs(2 * u - 1);
     const f = (t - lampStart) / lampSpan;
-    if (f > 0 && f <= 1 && h > frontSeam(t) - lampBowl(f)) return [glass, .038];
-    if (h < .185) return [glass, .055];
-    // 中央梯形进气格栅。
-    if (h < .385 && a < .61 * (.66 + .34 * (h - .165) / .22)) return [glass, .030];
-    // 两侧向下收窄的三角导流口。
-    const air = (h - .27) / .185;
-    if (air > 0 && air < 1 && Math.abs(t - (.855 + .060 * air)) < .026 + .065 * air) return [glass, .030];
-    return [metal, .44 + .26 * Math.exp(-(((h - .555) * 16) ** 2))];
+    // 大灯下半：一整块熏黑灯腔，杏仁形收束在翼子板折线上。
+    if (f > 0 && f <= 1 && h > frontSeam(t) - lampBowl(f)) return [glass, .030];
+    if (h < .232) return [glass, .065];
+    // 中央大梯形进气格栅：上下两道银色横叶，中间黑色传感器。
+    if (h > .305 && h < .49) {
+      const half = mix(.52, .60, (h - .305) / .185);
+      if (a < half) {
+        if (a < .088) return [glass, .020];
+        if ((h > .435 && h < .478) || (h > .318 && h < .358)) return [metal, .92];
+        return [glass, .026];
+      }
+    }
+    // 两侧纵向导流槽，嵌三道银色鳍片。
+    const air = (h - .34) / .20;
+    if (air > 0 && air < 1 && Math.abs(t - (.86 - .012 * air)) < .058 * (1 - .15 * air)) return [glass, .026];
+    return [metal, .46 + .27 * Math.exp(-(((h - .555) * 16) ** 2)) + .10 * Math.exp(-(((t - .55) * 3) ** 2))];
   });
-  trace(t => faceFront(t, 0), 146, chrome, .46, .065);
-  trace(t => fascia(-half, mix(-.60, .60, t), .335), 76, metal, .58, .052);
-  for (const t of [-.40, -.27, -.13, .13, .27, .40]) {
-    trace(y => fascia(-half, t, mix(.19, .33, y)), 6, metal, .34, .05);
-  }
+  trace(t => faceFront(t, 0), 156, chrome, .62, .066);
+  trace(t => fascia(-half, mix(-.90, .90, t), .245), 132, chrome, .76, .060);
+  trace(t => fascia(-half, mix(-.66, .66, t), .285), 100, metal, .92, .058);
   for (const side of [-1, 1]) {
     const edge = (v, h) => fascia(-half, side * v, h);
-    line([edge(.825, .275), edge(.94, .39), edge(.95, .45), edge(.86, .455), edge(.842, .31)],
-      42, chrome, .82, .058);
-    line([edge(.83, .255), edge(.76, .21), edge(.99, .19)], 28, chrome, .58, .052);
-    // 水滴大灯：细长的一字日行灯略向外上扬，内端再挑起一小段；下方是暗色透镜。
-    trace(t => lamp(side, t, 1), 72, chrome, .46, .050);
-    trace(t => lamp(side, t, -1), 68, chrome, .38, .050);
-    trace(t => lamp(side, mix(.045, .945, t), -.115 + .075 * t), 104, led, 2.72, .082);
-    trace(t => lamp(side, mix(.22, .43, t), mix(.72, .24, t)), 18, led, 1.86, .063);
-    for (const u of [.50, .69]) {
-      point(lamp(side, u, -.43), chrome, 1.45, .086);
-      trace(t => lamp(side, u + (t - .5) * .10, -.43), 10, led, .90, .052);
+    // 格栅上下沿与叶片高光。
+    for (const h of [.49, .478, .435, .358, .318, .305]) {
+      trace(t => edge(mix(.095, .605, t), h), 54, chrome, h === .49 || h === .305 ? .56 : .80, .052);
     }
-    trace(t => lamp(side, mix(.20, .80, t), -.74), 38, chrome, .36, .045);
+    for (const v of [.625, .585]) line([edge(v, .49), edge(v - .035, .40), edge(v - .07, .305)], 28, chrome, .64, .052);
+    // 格栅暗区里的竖向分隔栏。
+    for (const v of [.20, .33, .44]) trace(y => edge(v, mix(.36, .435, y)), 26, metal, .48, .048);
+    // 导流槽外框与三片斜向银鳍。
+    line([edge(.80, .345), edge(.865, .342), edge(.92, .37), edge(.925, .50), edge(.90, .548),
+      edge(.82, .54), edge(.795, .43)], 50, chrome, .88, .056);
+    for (const h of [.382, .432, .482]) {
+      trace(t => edge(mix(.81, .92, t) + .012 * (h - .43), h), 16, chrome, .76, .052);
+    }
+    line([edge(.86, .245), edge(.79, .225), edge(.98, .185)], 28, chrome, .56, .052);
+    // 水滴形大灯：熏黑杏仁灯腔里叠四道水平矩阵灯带，上缘/下缘镶亮银边，内眼角留一粒日行灯点。
+    trace(t => lamp(side, t, 1), 86, chrome, .84, .054);
+    trace(t => lamp(side, t, -1), 80, chrome, .58, .050);
+    for (let k = 0; k < 4; k++) {
+      const v = .30 - .205 * k;
+      const u0 = .235 + .025 * k, u1 = .875 - .035 * k;
+      trace(t => lamp(side, mix(u0, u1, t), v + .050 * (t - .5) ** 2), 48, led, 1.68 - .14 * k, .060);
+      trace(t => lamp(side, mix(u0 + .07, u1 - .07, t), v + .050 * (t - .5) ** 2), 34, chrome, .63, .050);
+    }
+    trace(t => lamp(side, .105 + .09 * t, mix(-.56, -.10, t)), 22, led, 1.24, .058);
+    point(lamp(side, .115, .28), led, 1.35, .060);
+    trace(t => lamp(side, mix(.35, .82, t), -.70), 30, metal, .42, .05);
   }
   trace(t => deck(-half + .052, mix(-.49, .49, t)), 66, metal, .62);
 
-  // 车尾：一整圈光环尾灯 + 两侧各三层同心光环；下方黑色扩散器、竖向导流鳍与红色反光条。
+  // 车尾：一条横贯中心的红色细灯带 + 两侧各一大一小两枚"眼睛"形光环，组成 SU7 的标志性光环尾灯。
+  trace(t => rump(mix(-.36, .36, t), .775 + .003 * (2 * t - 1) ** 2), 100, tail, 1.9, .055);
   for (const side of [-1, 1]) {
-    for (const [rx, ry, g, a, b] of [[.305, .057, 2.16, .64, .848], [.242, .045, 1.48, .64, .848],
-      [.178, .032, 1.07, .64, .848], [.114, .019, .76, .64, .848]]) {
-      trace(t => {
-        const ang = t * TAU;
-        return rump(side * (a + rx * Math.cos(ang)), b + ry * Math.sin(ang));
-      }, Math.ceil(86 * rx / .305), tail, g, .071);
-    }
-    trace(t => rump(mix(-.36, .36, t), .806 + .006 * (2 * t - 1) ** 2), 82, tail, 1.35, .055);
-    trace(t => rump(mix(-.36, .36, t), .889 - .006 * (2 * t - 1) ** 2), 82, tail, 1.29, .055);
-    // 侧围上的尾灯包角：三条同心亮带由尾面向后翼子板收尖。
-    for (const [h, g, s0, s1] of [[.897, 1.58, 2.415, 2.18], [.878, 1.02, 2.39, 2.22], [.86, .69, 2.365, 2.26]]) {
-      trace(t => flank(mix(s0, s1, t), h - .028 * t, side, .010), 46, tail, g, .065);
+    // 外侧大眼：内端与内侧小眼叠在一起，外端在后翼子板折线处收圆。
+    trace(t => {
+      const ang = t * TAU;
+      return rump(side * (.60 + .25 * Math.cos(ang)), .797 + .040 * Math.sin(ang));
+    }, 84, tail, 2.15, .059);
+    // 内侧小眼：与大眼内端相接，让尾灯从"一个圈"变成两层递进的回环。
+    trace(t => {
+      const ang = t * TAU;
+      return rump(side * (.468 + .102 * Math.cos(ang)), .792 + .030 * Math.sin(ang));
+    }, 52, tail, 1.72, .050);
+    // 侧围上的尾灯包角：两条亮带绕过转角向后翼子板收尖。
+    for (const [h, g, s0, s1] of [[.855, 1.55, 2.415, 2.19], [.80, 1.02, 2.39, 2.22]]) {
+      trace(t => flank(mix(s0, s1, t), h - .022 * t, side, .010), 44, tail, g, .062);
     }
     // 后轮后的黑色导流口描边。
     line([flank(2.035, .56, side, .010), flank(2.10, .42, side, .010), flank(2.195, .26, side, .010)],
       32, metal, .42, .055);
   }
   const rear = (t, h) => rump(t, h);
-  patch((u, v) => rear(2 * u - 1, mix(.165, 1.018, v)), 62, 26, 3550, (u, v, [, h, w]) => {
+  patch((u, v) => rear(2 * u - 1, mix(.165, 1.018, v)), 68, 30, 3900, (u, v, [, h, w]) => {
     const t = Math.abs(2 * u - 1), a = Math.abs(w);
-    // 左右水滴形暗色灯罩，中间以窄灯带相连。
-    const lobe = ((t - .635) / .335) ** 2 + ((h - .848) / .061) ** 2;
-    if (lobe < 1 || (t < .37 && Math.abs(h - .848) < .022)) return [glass, .034];
-    // 黑色下扩散器与两侧竖向红色反光条。
-    if (h < .19) return [glass, .05];
-    if (h < .31 && a < .65 * (1 - 1.9 * Math.max(0, .26 - h))) return [glass, .060];
-    if (h > .30 && h < .425 && Math.abs(t - .635) < .042) return [tail, .23];
-    return [metal, .54 + .24 * Math.cos(v * 12) + .16 * Math.exp(-(((h - .62) * 12) ** 2))];
+    // 横贯尾部的熏黑灯腔，XIAOMI 字标和红色回环都嵌在其中。
+    if (t < .96 && h > .722 && h < .89) return [glass, .030];
+    if (h < .24) return [glass, .055];
+    // 大尺寸黑色下扩散器、银色牌照框、两侧银灰导流槽里的横向红色反光条。
+    if (h < .575 && t < .74) {
+      if (t < .37 && h > .345 && h < .552) return [metal, .72];
+      if (h > .352 && h < .398 && t > .375 && t < .70) return [tail, 1.02];
+      if (h > .248 && h < .352 && t > .36 && t < .72) {
+        return [metal, .44 + .24 * Math.exp(-(((h - .30) * 26) ** 2))];
+      }
+      return [glass, .042];
+    }
+    return [metal, .66 + .22 * Math.cos(v * 10) + .20 * Math.exp(-(((h - .62) * 11) ** 2))];
   });
   // 扩散器鳍片、下沿与鸭尾高光。
-  for (const t of [-.56, -.39, -.22, 0, .22, .39, .56]) {
-    trace(y => rump(t, mix(.18, .30, y)), 8, metal, .44, .055);
+  for (const t of [-.56, -.39, .39, .56]) {
+    trace(y => rump(t, mix(.18, .27, y)), 8, metal, .40, .055);
   }
   trace(t => rump(mix(-.80, .80, t), .192), 124, metal, .78, .062);
+  for (const side of [-1, 1]) {
+    for (const [h, g, sz] of [[.364, 1.05, .050], [.376, 1.52, .058], [.388, 1.12, .050]]) {
+      trace(t => rump(side * mix(.385, .69, t), h + .006 * Math.sin(t * Math.PI)), 34, tail, g, sz);
+    }
+  }
   trace(t => deck(2.365, (2 * t - 1) * .79), 108, metal, 1.30, .065);
   trace(t => deck(2.30, (2 * t - 1) * .88), 126, chrome, .52, .050);
   for (const side of [-1, 1]) {
     trace(t => deck(mix(2.02, 2.39, t), side * .88), 92, metal, 1.18, .066);
   }
 
-  // 前后空白牌面仅写入深度，挡住背后的车身粒子。
-  patch((u, v) => [-2.512, mix(.415, .552, v), mix(-.238, .238, u)], 2, 2, 0);
+  // 真实车牌：亮银粒子铺满牌面，只在点阵笔画处"留洞"，让后面的深色天空/暗底显出 "xiaomi SU7" / "SU7"。
+  const plateHit = (x, h, o) => {
+    const cols = o.text.length * 4 - 1;
+    const col = Math.floor((o.dir * x + cols * o.cellX / 2) / o.cellX);
+    const row = Math.floor((o.hTop - h) / o.cellH);
+    if (col < 0 || col >= cols || row < 0 || row >= 5) return false;
+    const cc = col % 4;
+    return cc < 3 && !!(PLATE_GLYPHS[o.text[Math.floor(col / 4)]][row] & (4 >> cc));
+  };
+  const putPlate = (o, surface) => {
+    const cols = Math.max(1, Math.ceil(2 * o.halfW / o.bgX));
+    const rows = Math.max(1, Math.ceil((o.h1 - o.h0) / o.bgH));
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const vx = -o.halfW + (c + .5) * 2 * o.halfW / cols;
+        const h = o.h1 - (r + .5) * (o.h1 - o.h0) / rows;
+        const x = o.dir * vx;
+        if (plateHit(x, h, o)) continue;
+        for (let k = 0; k < 3; k++) {
+          const jx = x + (k - 1) * .0015, jh = h + ((k % 2) * 2 - 1) * .0014;
+          point(surface(jx, jh), plateTone, .88, o.pointSize, CAR_KIND.trim);
+        }
+      }
+    }
+  };
+  putPlate(PLATES.front, (x, h) => [PLATES.front.s - .006, h, x]);
+  putPlate(PLATES.rear, (x, h) => [rearS(h) + .018, h, x]);
+  // 牌面只写深度：把车身/格栅粒子挡在牌后，字洞才透得出干净暗底。
+  patch((u, v) => [PLATES.front.s, mix(PLATES.front.h0, PLATES.front.h1, v),
+    mix(-PLATES.front.halfW, PLATES.front.halfW, u)], 2, 2, 0);
   patch((u, v) => {
-    const h = mix(.515, .645, v);
-    return [rearS(h) - .016, h, mix(-.245, .245, u)];
+    const h = mix(PLATES.rear.h0, PLATES.rear.h1, v);
+    return [rearS(h) + .012, h, mix(-PLATES.rear.halfW, PLATES.rear.halfW, u)];
   }, 2, 2, 0);
 
   // 银色机盖 MI 标：圆角方框加两枚竖条。
   const badge = (x, y) => {
-    const p = deck(-2.315 + y * .092, x * .108);
-    p[1] += .018;
+    const p = deck(-2.29 + y * .082, x * .115);
+    p[1] += .016;
     return p;
   };
   trace(t => {
@@ -470,7 +570,7 @@ export function sampleSu7(quality, rng, emit) {
   }, 44, chrome, 1.64, .042);
   for (const x of [-.24, .24]) trace(t => badge(x, mix(-.27, .27, t)), 8, chrome, 1.72, .035);
 
-  // 尾部 XIAOMI 与 SU7 点阵字标。
+  // 尾部 XIAOMI 点阵字标，嵌在熏黑灯腔的上半部、红色灯带正上方。
   const paintText = (text, t0, hTop, stepT, stepH, gain, size) => {
     const cols = text.length * 6 - 1;
     [...text].forEach((ch, i) => GLYPHS[ch].forEach((bits, row) => {
@@ -478,13 +578,12 @@ export function sampleSu7(quality, rng, emit) {
         if (!(bits & (16 >> col))) continue;
         const t = t0 - ((i * 6 + col) - (cols - 1) / 2) * stepT;
         const p = rump(t, hTop - row * stepH);
-        p[0] += .012;
+        p[0] += .016;
         point(p, chrome, gain, size);
       }
     }));
   };
-  paintText('XIAOMI', 0, .989, .0112, .0062, 1.47, .031);
-  paintText('SU7', .56, .716, .0122, .0074, 1.52, .034);
+  paintText('XIAOMI', 0, .857, .0068, .0050, 1.45, .029);
 
   patch((u, v) => [mix(-2.32, 2.32, u), .172, mix(-.82, .82, v)], 2, 2, 0);
 

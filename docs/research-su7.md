@@ -1,5 +1,7 @@
 # Xiaomi SU7 — design research for a night-time particle model (front-left 3/4 view)
 
+> **后续造型调整（2026-12-18）**：用户随后提供了四张实拍/官图参考（前脸、侧面、尾部、轮毂），要求把车做成图里的钛银灰 SU7。最终实现因此改用中性钛银车漆与亮银饰条，并补上了分段银色顶盖、四道水平矩阵灯带、大格栅与竖向导流槽、`xiaomi SU7` / `SU7` 点阵车牌、熏黑灯腔 `XIAOMI` 字标、大小双环光环尾灯、黑化扩散器及红色反光条、五瓣亮银描边轮毂。下文关于卡布里蓝/海湾蓝的配色建议仅作为前期调研记录保留，不再是当前实现。
+
 Researched 2026-12-18 by `su7-research` (shared task `task-1`). Scope: exterior geometry, front-left 3/4 night look, reference images, colourways.
 Primary references are the **2026 "新一代SU7"** official studio images (the facelift, 卡布里蓝 hero colour), because those are the cleanest high-res assets. Where the 2024 first-gen differs, it is called out.
 

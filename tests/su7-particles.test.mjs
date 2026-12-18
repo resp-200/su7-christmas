@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { THEMES } from '../src/config/themes.js';
 import { Experience } from '../src/scene/Experience.js';
 import { TreeParticles } from '../src/scene/TreeParticles.js';
-import { CAR_KIND, SCARF, SU7 } from '../src/scene/Su7Particles.js';
+import { CAR_KIND, PLATES, SCARF, SU7 } from '../src/scene/Su7Particles.js';
 
 test('SU7 occupies the right side, with a 60 degree stance, and disperses into all four quadrants', () => {
   const tree = new TreeParticles(THEMES.classicEmerald);
@@ -51,7 +51,7 @@ test('SU7 occupies the right side, with a 60 degree stance, and disperses into a
   }
 });
 
-test('bay-blue paint, a red wool scarf under the left mirror and red Brembo calipers mark the SU7', () => {
+test('titanium-silver paint, a red wool scarf under the left mirror and red Brembo calipers mark the SU7', () => {
   const tree = new TreeParticles(THEMES.classicEmerald);
   try {
     tree.rebuild(.25);
@@ -74,7 +74,8 @@ test('bay-blue paint, a red wool scarf under the left mirror and red Brembo cali
       const r = aColorSpec.getX(i), g = aColorSpec.getY(i), b = aColorSpec.getZ(i);
       if (kind === CAR_KIND.paint) {
         paint++;
-        assert.ok(b > g && g > r, 'bay-blue paint must be cool-tinted');
+        assert.ok(g > r * .9 && b > g * .9 && b < r * 1.2,
+          'titanium-silver paint must stay close to neutral, without the old bay-blue cast');
       }
       if (kind === CAR_KIND.scarf || kind === CAR_KIND.shortScarf) {
         wool.expandByPoint(pos);
@@ -104,7 +105,7 @@ test('bay-blue paint, a red wool scarf under the left mirror and red Brembo cali
   }
 });
 
-test('LED blades mark both headlights, blank plates hide the body behind them, and the twin-lobe halo stays below the badges', () => {
+test('matrix LED blades, lettered plates, the XIAOMI wordmark and the twin-eye halo mark the silver SU7', () => {
   const tree = new TreeParticles(THEMES.classicEmerald);
   try {
     tree.rebuild(.25);
@@ -113,58 +114,72 @@ test('LED blades mark both headlights, blank plates hide the body behind them, a
     const origin = new THREE.Vector3(SU7.x, .04, SU7.z);
     const unpark = new THREE.Matrix4().makeRotationY(SU7.heading);
     const unit = SU7.modelHeight / SU7.height;
-    const ss = THREE.MathUtils.smoothstep;
-    const half = SU7.length / 2;
     const ledSides = new Set(), tailSides = new Set();
     let ledMinH = Infinity, ledMaxH = -Infinity, ledMinW = Infinity, ledMaxW = -Infinity;
     let tailMinH = Infinity, tailMaxH = -Infinity, tailMid = false, tailWide = false, highTail = 0;
-    let frontBehind = 0, rearBehind = 0, xiaomi = 0, su7 = 0;
-    let xiaomiMinX = Infinity, xiaomiMaxX = -Infinity, su7MinX = Infinity, su7MaxX = -Infinity;
+    let frontPlate = 0, rearPlate = 0, reflectors = 0, xiaomi = 0;
+    let xiaomiMinX = Infinity, xiaomiMaxX = -Infinity;
+    const frontCells = new Set(), rearCells = new Set();
+    const frontCols = Math.ceil(2 * PLATES.front.halfW / PLATES.front.bgX);
+    const frontRows = Math.ceil((PLATES.front.h1 - PLATES.front.h0) / PLATES.front.bgH);
+    const rearCols = Math.ceil(2 * PLATES.rear.halfW / PLATES.rear.bgX);
+    const rearRows = Math.ceil((PLATES.rear.h1 - PLATES.rear.h0) / PLATES.rear.bgH);
+    const cellOf = (x, y, o, cols, rows) => {
+      const c = Math.floor((o.dir * x + o.halfW) / (2 * o.halfW / cols));
+      const r = Math.floor((o.h1 - y) / ((o.h1 - o.h0) / rows));
+      return c >= 0 && c < cols && r >= 0 && r < rows ? r * cols + c : -1;
+    };
     for (let i = 0; i < position.count; ++i) {
       const kind = aKind.getX(i);
       if (kind < CAR_KIND.paint) continue;
       point.fromBufferAttribute(position, i).sub(origin).applyMatrix4(unpark).multiplyScalar(unit);
       const x = point.x, y = point.y, z = point.z, w = Math.abs(x);
       const r = aColorSpec.getX(i), g = aColorSpec.getY(i), b = aColorSpec.getZ(i);
-      if (kind === CAR_KIND.trim && z < -2.28 && y > .5 && b > 1.3 * r && g > 1.05 * r) {
+      // 四道水平矩阵灯带：亮蓝白、有亮度，区别于暗蓝玻璃点。
+      if (kind === CAR_KIND.trim && z < -2.28 && y > .5 && r > .3 && b > 1.05 && b > 1.3 * r && g > 1.05 * r) {
         ledSides.add(Math.sign(x));
         ledMinH = Math.min(ledMinH, y); ledMaxH = Math.max(ledMaxH, y);
         ledMinW = Math.min(ledMinW, w); ledMaxW = Math.max(ledMaxW, w);
       }
-      if (kind === CAR_KIND.trim && z > 2.1 && r > 1 && r > 4 * g) {
+      if (kind === CAR_KIND.trim && z > 2.1 && y > .7 && r > 1 && r > 4 * g) {
         tailSides.add(Math.sign(x));
         tailMinH = Math.min(tailMinH, y); tailMaxH = Math.max(tailMaxH, y);
         if (w < .08) tailMid = true;
         if (w > .75) tailWide = true;
         if (y > .94) highTail++;
       }
-      if (z < -2.45 && w < .24 && y > .415 && y < .552) {
-        assert.ok(z > -2.512, 'front plate must be blank');
-        frontBehind++;
+      if (kind === CAR_KIND.trim && z > 2.1 && y < .42 && r > 1 && r > 4 * g) reflectors++;
+      // 前车牌："xiaomi SU7" 由亮银牌面上留下的字洞构成，粒子落在网格背景格里。
+      if (kind === CAR_KIND.trim && z < -2.52 && w < .275 && y > .484 && y < .642) {
+        frontPlate++;
+        frontCells.add(cellOf(x, y, PLATES.front, frontCols, frontRows));
       }
-      if (z > 2.36 && w < .245 && y > .515 && y < .645) {
-        const plate = half - .085 * ss(y, .60, 1.02) - .045 * ss(.60 - y, 0, .30) - .016;
-        assert.ok(z > plate, 'rear plate must be blank');
-        rearBehind++;
+      // 后车牌："SU7" 由更大的字洞构成，牌面随尾门曲面后仰。
+      if (kind === CAR_KIND.trim && z > 2.46 && z < 2.52 && w < .295 && y > .374 && y < .55) {
+        rearPlate++;
+        rearCells.add(cellOf(x, y, PLATES.rear, rearCols, rearRows));
       }
-      // 5x7 点阵字标：XIAOMI 居中，SU7 位于尾门右下（局部 x 为负）。
-      if (kind === CAR_KIND.trim && z > 2.30 && y > .955 && y < 1.01 && w < .42) {
+      // 5x7 点阵字标：XIAOMI 居中嵌在熏黑灯腔里，不再使用旧版右下 SU7 尾标。
+      if (kind === CAR_KIND.trim && z > 2.30 && y > .825 && y < .885 && w < .20) {
         xiaomi++;
         xiaomiMinX = Math.min(xiaomiMinX, x); xiaomiMaxX = Math.max(xiaomiMaxX, x);
       }
-      if (kind === CAR_KIND.trim && z > 2.25 && y > .66 && y < .74 && w < .5) {
-        su7++;
-        su7MinX = Math.min(su7MinX, x); su7MaxX = Math.max(su7MaxX, x);
-      }
     }
     assert.equal(ledSides.size, 2);
-    assert.ok(ledMinH > .54 && ledMaxH < .67 && ledMinW > .2 && ledMaxW < .8);
+    assert.ok(ledMinH > .59 && ledMaxH < .74 && ledMinW > .28 && ledMaxW < .76,
+      'stacked LED bars stay inside the almond lamp housings');
     assert.equal(tailSides.size, 2);
-    assert.ok(tailMinH > .77 && tailMaxH < .93 && tailMid && tailWide);
+    assert.ok(tailMinH > .74 && tailMaxH < .90 && tailMid && tailWide,
+      'center bar and outer eye wrap symmetrically around the rear');
     assert.equal(highTail, 0, 'badge zone stays clear above the halo');
-    assert.ok(frontBehind > 100 && rearBehind > 50);
-    assert.ok(xiaomi > 40 && xiaomiMinX < -.1 && xiaomiMaxX > .1);
-    assert.ok(su7 > 10 && su7MaxX < -.3, 'SU7 lettering sits toward the lower right');
+    assert.ok(reflectors > 80, 'red reflectors sit in the black diffuser below the halo');
+    assert.ok(frontPlate > 900 && frontPlate < 1100, 'front plate should be a dense silver field');
+    assert.ok(rearPlate > 900 && rearPlate < 1150, 'rear plate should be a dense silver field');
+    assert.ok(frontCells.size < frontCols * frontRows * .95 && frontCells.size > frontCols * frontRows * .70,
+      'front plate leaves dark glyph cells for "xiaomi SU7"');
+    assert.ok(rearCells.size < rearCols * rearRows * .95 && rearCells.size > rearCols * rearRows * .65,
+      'rear plate leaves larger dark glyph cells for "SU7"');
+    assert.ok(xiaomi > 80 && xiaomiMinX < -.1 && xiaomiMaxX > .1);
   } finally {
     tree.dispose();
   }
@@ -245,4 +260,3 @@ test('camera keeps both subjects in frame through a full orbit and recenters the
     treeParticles.dispose();
   }
 });
-

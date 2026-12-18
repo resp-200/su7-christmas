@@ -376,7 +376,7 @@ void main() {
 
   vec3 col;
   if (car) {
-    // 车身使用独立的海湾蓝金属漆，散开后渐变到当前主题的星云色。
+    // 车身使用独立的钛银金属漆，散开后渐变到当前主题的星云色。
     float dissolve = smoothstep(0., .42, morph);
     vec3 finish = aColorSpec * 1.96;
     if (paint) {
@@ -398,6 +398,9 @@ void main() {
 
   if (kind == 1 || kind == 2 || kind == 8) {
     col *= mix(0.48 + 0.52 * smoothstep(-0.65, 0.65, facing), 1.0, morph * 0.65);
+  } else if (paint) {
+    // 银灰车漆在背光侧也要保住亮度，避免侧围在夜色里塌成深灰。
+    col *= mix(0.66 + 0.34 * smoothstep(-0.65, 0.65, facing), 1.0, morph * 0.65);
   } else if (kind == 3 || kind == 11) {
     col *= mix(0.78 + 0.22 * smoothstep(-0.65, 0.65, facing), 1.0, morph * 0.65);
   }
